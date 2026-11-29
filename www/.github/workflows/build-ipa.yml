@@ -1,1 +1,7 @@
-
+      - name: Install dependencies and generate iOS project
+        run: |
+          npm init -y
+          npm install @capacitor/core@6 @capacitor/ios@6 @capacitor/cli@6
+          npx cap init "ClockWidgets" "com.example.clockwidgets" --web-dir="www"
+          npx cap add ios
+          npx cap sync ios
