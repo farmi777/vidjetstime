@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <!-- Настройки для превращения в веб-приложение на iOS (PWA) -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Виджеты">
+    <title>Панель виджетов</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8;
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        body.light-theme {
+            --bg-color: #f1f5f9;
+            --card-bg: rgba(255, 255, 255, 0.85);
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --accent: #0284c7;
+            --border: rgba(0, 0, 0, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: env(safe-area-inset-top, 20px) 16px 24px;
+            transition: background-color 0.3s, color 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .header {
+            width: 100%;
+            max-width: 800px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-top: 10px;
+        }
+
+        .header h1 {
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        .theme-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 16px;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .widget {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 20px;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .widget-title {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        /* Цифровые часы */
+        .digital-time {
+            font-size: 3.5rem;
+            font-weight: 800;
+            letter-spacing: -2px;
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .digital-seconds {
+            font-size: 1.5rem;
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .date-display {
+            margin-top: 10px;
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            text-transform: capitalize;
+        }
+
+        /* Аналоговые часы */
+        .analog-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px 0;
+        }
+
+        .clock-face {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: 3px solid var(--border);
+            position: relative;
+            background: rgba(0, 0, 0, 0.1);
+        }
+
+        .hand {
+            position: absolute;
+            bottom: 50%;
+            left: 50%;
+            transform-origin: bottom center;
+            border-radius: 4px;
+        }
+
+        .hour-hand {
+            width: 4px;
+            height: 42px;
+            background: var(--text-main);
+            margin-left: -2px;
+        }
+
+        .min-hand {
+            width: 3px;
+            height: 58px;
+            background: var(--text-muted);
+            margin-left: -1.5px;
+        }
+
+        .sec-hand {
+            width: 2px;
+            height: 65px;
+            background: var(--accent);
+            margin-left: -1px;
+        }
+
+        .center-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        /* Таймер / Секундомер */
+        .stopwatch-display {
+            font-size: 2.5rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            margin-bottom: 14px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .btn:active {
+            opacity: 0.7;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        .btn-secondary {
+            background: rgba(148, 163, 184, 0.2);
+            color: var(--text-main);
+        }
+
+        /* Заметки */
+        textarea {
+            width: 100%;
+            height: 110px;
+            background: rgba(0, 0, 0, 0.15);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px;
+            color: var(--text-main);
+            font-size: 0.95rem;
+            resize: none;
+            outline: none;
+        }
+
+        body.light-theme textarea {
+            background: rgba(0, 0, 0, 0.04);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>Мои виджеты</h1>
+        <button class="theme-btn" id="themeToggle">☀️ / 🌙</button>
+    </div>
+
+    <div class="grid">
+        <!-- Виджет 1: Цифровые часы и дата -->
+        <div class="widget">
+            <div class="widget-title">Текущее время</div>
+            <div>
+                <div class="digital-time">
+                    <span id="hours">00</span>:<span id="minutes">00</span>
+                    <span class="digital-seconds" id="seconds">00</span>
+                </div>
+                <div class="date-display" id="dateText">Загрузка даты...</div>
+            </div>
+        </div>
+
+        <!-- Виджет 2: Аналоговые часы -->
+        <div class="widget">
+            <div class="widget-title">Аналоговый циферблат</div>
+            <div class="analog-wrapper">
+                <div class="clock-face">
+                    <div class="hand hour-hand" id="hourHand"></div>
+                    <div class="hand min-hand" id="minHand"></div>
+                    <div class="hand sec-hand" id="secHand"></div>
+                    <div class="center-dot"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Виджет 3: Секундомер -->
+        <div class="widget">
+            <div class="widget-title">Секундомер</div>
+            <div>
+                <div class="stopwatch-display" id="swDisplay">00:00.0</div>
+                <div class="btn-group">
+                    <button class="btn btn-primary" id="swStartBtn">Старт</button>
+                    <button class="btn btn-secondary" id="swResetBtn">Сброс</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Виджет 4: Быстрые заметки (сохраняются в память) -->
+        <div class="widget">
+            <div class="widget-title">Быстрая заметка</div>
+            <textarea id="noteArea" placeholder="Напишите что-нибудь... Текст сохранится автоматически."></textarea>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. Часы и Дата ---
+        function updateClocks() {
+            const now = new Date();
+            
+            // Цифровые
+            const h = String(now.getHours()).padStart(2, '0');
+            const m = String(now.getMinutes()).padStart(2, '0');
+            const s = String(now.getSeconds()).padStart(2, '0');
+            
+            document.getElementById('hours').textContent = h;
+            document.getElementById('minutes').textContent = m;
+            document.getElementById('seconds').textContent = s;
+
+            // Дата
+            const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+            document.getElementById('dateText').textContent = now.toLocaleDateString('ru-RU', options);
+
+            // Аналоговые
+            const secDeg = now.getSeconds() * 6;
+            const minDeg = now.getMinutes() * 6 + now.getSeconds() * 0.1;
+            const hourDeg = (now.getHours() % 12) * 30 + now.getMinutes() * 0.5;
+
+            document.getElementById('secHand').style.transform = `rotate(${secDeg}deg)`;
+            document.getElementById('minHand').style.transform = `rotate(${minDeg}deg)`;
+            document.getElementById('hourHand').style.transform = `rotate(${hourDeg}deg)`;
+        }
+        setInterval(updateClocks, 1000);
+        updateClocks();
+
+        // --- 2. Секундомер ---
+        let swInterval = null;
+        let swTime = 0;
+        const swDisplay = document.getElementById('swDisplay');
+        const swStartBtn = document.getElementById('swStartBtn');
+
+        function formatSw(ms) {
+Используйте код с осторожностью.
+const totalSec = Math.floor(ms / 100);
+const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+const secs = String(totalSec % 60).padStart(2, '0');
+const tenths = ms % 10;
+return ${mins}:${secs}.${tenths};
+}
+swStartBtn.addEventListener('click', () => {
+if (swInterval) {
+clearInterval(swInterval);
+swInterval = null;
+swStartBtn.textContent = 'Старт';
+} else {
+swInterval = setInterval(() => {
+swTime++;
+swDisplay.textContent = formatSw(swTime);
+}, 100);
+swStartBtn.textContent = 'Пауза';
+}
+});
+document.getElementById('swResetBtn').addEventListener('click', () => {
+clearInterval(swInterval);
+swInterval = null;
+swTime = 0;
+swDisplay.textContent = '00:00.0';
+swStartBtn.textContent = 'Старт';
+});
+// --- 3. Заметки (LocalStorage) ---
+const noteArea = document.getElementById('noteArea');
+noteArea.value = localStorage.getItem('widget_note') || '';
+noteArea.addEventListener('input', () => {
+localStorage.setItem('widget_note', noteArea.value);
+});
+// --- 4. Переключение темы ---
+const themeToggle = document.getElementById('themeToggle');
+if (localStorage.getItem('widget_theme') === 'light') {
+document.body.classList.add('light-theme');
+}
+themeToggle.addEventListener('click', () => {
+document.body.classList.toggle('light-theme');
+const isLight = document.body.classList.contains('light-theme');
+localStorage.setItem('widget_theme', isLight ? 'light' : 'dark');
+}
